@@ -62,6 +62,11 @@ public class Tracker {
 
     private boolean actief = true;
 
+    /** Tijdstip van de laatste betaling (Pro, binnenkort). Bepaalt de bewaartermijn van
+     *  betaalde trackers: tot 7 jaar na de laatste betaling (zie BewaartermijnService).
+     *  null = (nog) nooit betaald. Kolom wordt via ddl-auto=update nullable toegevoegd. */
+    private LocalDateTime laatsteBetaling;
+
     @Column(updatable = false)
     private LocalDateTime aangemaakt = LocalDateTime.now();
 }

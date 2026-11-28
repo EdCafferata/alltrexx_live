@@ -80,7 +80,11 @@ public class TrackerService {
 
     @Transactional
     public void verwijderTracker(Long id) {
-        trackerRepo.deleteById(id);
+        // Eerst de posities: posities.tracker_id is een FK zonder cascade.
+        trackerRepo.findById(id).ifPresent(t -> {
+            positieRepo.deleteByTracker(t);
+            trackerRepo.delete(t);
+        });
     }
 
     /** Wis alle posities (track-historie) van een tracker; de tracker zelf blijft bestaan. */
