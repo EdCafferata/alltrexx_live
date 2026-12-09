@@ -46,7 +46,8 @@
     "ws": "^8.23.1",
     "jsdom": {
       "ws": "^7.5.14"
-    }
+    },
+    "glob": "file:./vendor/glob"
   },
   "scripts": {
     "start": "craco start",
