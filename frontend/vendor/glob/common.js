@@ -35,7 +35,11 @@ function setupIgnores (self, options) {
 function ignoreMap (pattern) {
   var gmatcher = null
   if (pattern.slice(-3) === '/**') {
-    var gpattern = pattern.replace(/(\/\*\*)+$/, '')
+    // Strip trailing '/**' segments with a linear loop instead of the
+    // polynomial regex /(\/\*\*)+$/ (CodeQL js/polynomial-redos).
+    var gpattern = pattern
+    while (gpattern.slice(-3) === '/**')
+      gpattern = gpattern.slice(0, -3)
     gmatcher = new Minimatch(gpattern, { dot: true })
   }
 
