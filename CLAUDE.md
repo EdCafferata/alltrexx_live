@@ -250,6 +250,12 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - Vinkje per tracker + Alle/Wissen per categorie (`verborgen`-Set, localStorage `alltrexx-verborgen`) (#41).
 - Alleen frontend; live zonder container-restart. Backup op de NAS: `frontend/build.bak-20261128`.
 
+## Deep link naar één tracker (12 dec 2026, issue #26)
+- `https://alltrexx.live/?tracker=<id>` (combineerbaar met `laag`/`types`): de kaart springt eenmalig naar die
+  tracker (zoom 14), selecteert hem en zet zijn type/vinkje aan. Nog geen positie → opnieuw proberen bij elke verversing.
+- Test: `TrackerKaart.test.js` (`CI=true npm test -- --watchAll=false`).
+- **Nog NIET gedeployed**: eerst in een echte browser bekijken, dan `frontend/build` naar de NAS.
+
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
 - [ ] Abonnement per toestel (gate op `actief`/token)

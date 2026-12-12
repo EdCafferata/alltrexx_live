@@ -165,6 +165,11 @@ function leesStartConfig() {
   // mee op basis van het gekozen tracker-type: persoon → wandel, boot → boot, enz.).
   const urlPreset = p.get('laag');
   const urlTypes = p.get('types') ? p.get('types').split(',') : null;
+  // ?tracker=<id> ("Bekijk mij live" in de app, #26): kaart springt naar deze tracker zodra die binnen is.
+  const trackerId = /^\d+$/.test(p.get('tracker') || '') ? Number(p.get('tracker')) : null;
+  if (trackerId) {
+    return { lat: 52.5, lon: 5.0, zoom: 7, preset: urlPreset || 'boot', types: urlTypes, trackerId, pinned: false, geoZoeken: false };
+  }
   const lat = parseFloat(p.get('lat'));
   const lon = parseFloat(p.get('lon'));
   const z = parseInt(p.get('z'), 10);
@@ -353,6 +358,20 @@ export default function TrackerKaart() {
     const interval = setInterval(laad, REFRESH_INTERVAL);
     return () => clearInterval(interval);
   }, []);
+
+  // Deep link ?tracker=<id>: eenmalig de eigen tracker tonen, selecteren en erop inzoomen.
+  // Staat hij nog niet op de kaart, dan proberen we het bij elke verversing opnieuw.
+  const focusIdRef = useRef(start.trackerId || null);
+  useEffect(() => {
+    const pos = focusIdRef.current && posities.find(p => p.trackerId === focusIdRef.current);
+    if (!pos) return;
+    focusIdRef.current = null;
+    setTypeOpties(prev => prev[pos.type]
+      ? { ...prev, [pos.type]: { ...prev[pos.type], zichtbaar: true } } : prev);
+    setVerborgen(prev => new Set([...prev].filter(id => id !== pos.trackerId)));
+    setGeselecteerd(pos);
+    setEigenLocatie({ lat: pos.lat, lon: pos.lon, zoom: 14 });
+  }, [posities]);
 
   // Standaard-datumvenster instellen bij selectie (of opruimen bij deselectie).
   // De periode uit het type-menu (routeUur) bepaalt het beginvenster; de gebruiker
