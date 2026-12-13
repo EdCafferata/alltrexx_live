@@ -256,6 +256,11 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - Test: `TrackerKaart.test.js` (`CI=true npm test -- --watchAll=false`).
 - **Nog NIET gedeployed**: eerst in een echte browser bekijken, dan `frontend/build` naar de NAS.
 
+## Geen standaard Spring-user (13 dec 2026)
+- `AlltrexxApplication` sluit `UserDetailsServiceAutoConfiguration` uit: anders maakt Spring een in-memory `user`
+  aan en zet het gegenereerde wachtwoord in de log. De app gebruikt geen httpBasic/formLogin.
+  Gedeployed 13 dec (backup `alltrexx-live-1.0.0.jar.bak-20261213` op de NAS).
+
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
 - [ ] Abonnement per toestel (gate op `actief`/token)
