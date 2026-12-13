@@ -39,7 +39,11 @@ export default function DataZoeken({ onSluiten }) {
     } finally { setBezig(false); }
   }, []);
 
-  useEffect(() => { if (adminKey) laadTrackers(adminKey); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {
+    // Eenmalig bij openen: inloggen met de opgeslagen key (los van wat er daarna getypt wordt).
+    const opgeslagen = localStorage.getItem(KEY_OPSLAG);
+    if (opgeslagen) laadTrackers(opgeslagen);
+  }, [laadTrackers]);
 
   const zoeken = useCallback(async () => {
     if (!trackerId) return;

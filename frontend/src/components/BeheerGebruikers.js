@@ -26,7 +26,11 @@ export default function BeheerGebruikers({ onSluiten }) {
     } finally { setBezig(false); }
   }, []);
 
-  useEffect(() => { if (adminKey) laden(adminKey); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {
+    // Eenmalig bij openen: inloggen met de opgeslagen key (los van wat er daarna getypt wordt).
+    const opgeslagen = localStorage.getItem(KEY_OPSLAG);
+    if (opgeslagen) laden(opgeslagen);
+  }, [laden]);
 
   const wisselAbonnement = async (g) => {
     const nieuw = g.abonnement === 'PRO' ? 'FREE' : 'PRO';

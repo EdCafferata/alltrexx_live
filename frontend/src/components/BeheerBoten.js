@@ -55,7 +55,11 @@ export default function BeheerBoten({ onSluiten }) {
     } finally { setBezig(false); }
   }, []);
 
-  useEffect(() => { if (adminKey) laden(adminKey); /* eslint-disable-next-line */ }, []);
+  useEffect(() => {
+    // Eenmalig bij openen: inloggen met de opgeslagen key (los van wat er daarna getypt wordt).
+    const opgeslagen = localStorage.getItem(KEY_OPSLAG);
+    if (opgeslagen) laden(opgeslagen);
+  }, [laden]);
 
   const toevoegen = async (e) => {
     e.preventDefault();

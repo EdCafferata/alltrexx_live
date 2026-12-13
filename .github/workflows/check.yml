@@ -34,7 +34,7 @@ jobs:
           node-version: 24
       - run: npm ci --no-audit --no-fund
       - run: npm test -- --watchAll=false
-      # Zelfde build als productie; ESLint draait mee. CI=false: waarschuwingen laten de check niet falen.
+      # Zelfde build als productie; ESLint draait mee en met CI=true faalt de check op elke waarschuwing.
       - run: npm run build
         env:
-          CI: false
+          CI: true
