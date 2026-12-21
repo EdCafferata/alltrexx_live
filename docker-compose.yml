@@ -24,7 +24,10 @@ services:
   database:
     image: mysql:8.0
     container_name: alltrexx-db
-    restart: unless-stopped
+    restart: always
+    # Geheugen begrensd (21 dec 2026): de kernel-OOM-killer stopte mysqld 7x in december.
+    mem_limit: 768m
+    command: ["--innodb-buffer-pool-size=128M"]
     networks: [alltrexx-net]
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
@@ -48,7 +51,9 @@ services:
   app:
     image: eclipse-temurin:21-jre
     container_name: alltrexx-app
-    restart: unless-stopped
+    restart: always
+    # Geheugen begrensd (21 dec 2026): zonder -Xmx nam Java tot 1/4 RAM als heap → OOM op de NAS.
+    mem_limit: 900m
     networks: [alltrexx-net]
     depends_on:
       database:
@@ -73,6 +78,7 @@ services:
     working_dir: /app
     environment:
       SPRING_PROFILES_ACTIVE: prod
+      JAVA_TOOL_OPTIONS: "-Xmx512m -XX:MaxMetaspaceSize=192m"
       # JVM-tijdzone op NL → LocalDateTime.now() in posities = CEST i.p.v. UTC (was 2 uur terug).
       TZ: Europe/Amsterdam
       # AISHub-respons is ~2,6 MB (9000+ schepen); default WebClient-buffer = 256 KB →
@@ -103,7 +109,7 @@ services:
   backup:
     image: mysql:8.0
     container_name: alltrexx-backup
-    restart: unless-stopped
+    restart: always
     user: "0:0"
     networks: [alltrexx-net]
     depends_on:
