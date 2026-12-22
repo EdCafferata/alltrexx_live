@@ -74,7 +74,7 @@ services:
       # (zelfde /v2/point-API). Niet achter Cloudflare → meerdere ingress-IP's gepind.
       - "api.adsb.lol:89.58.11.153"
       - "api.adsb.lol:89.58.34.223"
-      - "api.adsb.lol:185.233.105.52"
+      - "api.adsb.lol:159.195.60.218"   # 185.233.105.52 dood sinds dec 2026
     working_dir: /app
     environment:
       SPRING_PROFILES_ACTIVE: prod
