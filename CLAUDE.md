@@ -254,7 +254,7 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - `https://alltrexx.live/?tracker=<id>` (combineerbaar met `laag`/`types`): de kaart springt eenmalig naar die
   tracker (zoom 14), selecteert hem en zet zijn type/vinkje aan. Nog geen positie → opnieuw proberen bij elke verversing.
 - Test: `TrackerKaart.test.js` (`CI=true npm test -- --watchAll=false`).
-- **Nog NIET gedeployed**: eerst in een echte browser bekijken, dan `frontend/build` naar de NAS.
+- Live sinds de frontend-deploy van 13 dec; op 23 dec in een echte browser bekeken (`?tracker=2` selecteert de tracker).
 
 ## Geen standaard Spring-user (13 dec 2026)
 - `AlltrexxApplication` sluit `UserDetailsServiceAutoConfiguration` uit: anders maakt Spring een in-memory `user`
@@ -264,7 +264,10 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 ## Frontend-kwetsbaarheden (23 dec 2026)
 - domutils 2.8.0 → 4.1.2 (override; ESM-only, build vereist Node ≥ 20.19), postcss-selector-parser 7.2.1, axios 1.23.0.
   `npm audit` = 0, tests en productiebuild geslaagd. domutils/postcss-selector-parser zitten alleen in de buildtooling,
-  axios zit in de bundel. **Nog NIET gedeployed**: een deploy neemt ook de deep link van 12 dec mee.
+  axios zit in de bundel. **Nog NIET gedeployed** (live draait nog axios 1.20.0, `main.a6f60b63.js`). Ed gaf akkoord op 23 dec;
+  de build staat klaar in `~/alltrexx-build-20261223`, live zetten met `live-zetten.sh` in die map (maakt eerst een back-up).
+- **Bouwen buiten de werkmap?** Kopieer `frontend/.env` mee (staat niet in git). Zonder dat bestand bouwt alles foutloos,
+  maar valt de CloudKit-login uit de bundel. Controle: `grep -c cdn.apple-cloudkit build/static/js/main.*.js` moet 1 geven.
 
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
