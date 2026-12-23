@@ -4,7 +4,7 @@
   "private": true,
   "dependencies": {
     "@tanstack/react-query": "^5.40.0",
-    "axios": "^1.20.0",
+    "axios": "^1.23.0",
     "leaflet": "^1.9.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -29,7 +29,7 @@
     "resolve-url-loader": {
       "postcss": "^8.5.23"
     },
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.2.1",
     "braces": "file:./vendor/braces",
     "compression": "^1.8.2",
     "fast-uri": "^3.1.8",
@@ -48,7 +48,8 @@
       "ws": "^7.5.14"
     },
     "glob": "file:./vendor/glob",
-    "css-what": "^8.1.0"
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.0"
   },
   "scripts": {
     "start": "craco start",
@@ -76,7 +77,7 @@
   "homepage": ".",
   "devDependencies": {
     "@craco/craco": "^7.1.0",
-    "fill-range": "^7.1.1",
-    "deepmerge": "file:./vendor/deepmerge"
+    "deepmerge": "file:./vendor/deepmerge",
+    "fill-range": "^7.1.1"
   }
 }

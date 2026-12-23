@@ -261,6 +261,11 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
   aan en zet het gegenereerde wachtwoord in de log. De app gebruikt geen httpBasic/formLogin.
   Gedeployed 13 dec (backup `alltrexx-live-1.0.0.jar.bak-20261213` op de NAS).
 
+## Frontend-kwetsbaarheden (23 dec 2026)
+- domutils 2.8.0 → 4.1.2 (override; ESM-only, build vereist Node ≥ 20.19), postcss-selector-parser 7.2.1, axios 1.23.0.
+  `npm audit` = 0, tests en productiebuild geslaagd. domutils/postcss-selector-parser zitten alleen in de buildtooling,
+  axios zit in de bundel. **Nog NIET gedeployed**: een deploy neemt ook de deep link van 12 dec mee.
+
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
 - [ ] Abonnement per toestel (gate op `actief`/token)
