@@ -269,6 +269,12 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - **Bouwen buiten de werkmap?** Kopieer `frontend/.env` mee (staat niet in git). Zonder dat bestand bouwt alles foutloos,
   maar valt de CloudKit-login uit de bundel. Controle: `grep -c cdn.apple-cloudkit build/static/js/main.*.js` moet 1 geven.
 
+## jjwt verwijderd (24 dec 2026)
+- `io.jsonwebtoken:jjwt-*` stond in `backend/pom.xml` maar werd nergens in de code gebruikt. Verwijderd vanwege
+  GHSA-j78m-9g88-c867 (high, geen gepatchte versie). Build, 3 tests en opstarten met H2 geslaagd.
+- De live jar op de NAS bevat de library nog tot de volgende backend-deploy; niet via de app-code bereikbaar.
+- `JWT_SECRET` blijft verplicht: de properties verwijzen er nog naar.
+
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
 - [ ] Abonnement per toestel (gate op `actief`/token)
