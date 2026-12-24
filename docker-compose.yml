@@ -125,6 +125,8 @@ services:
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
+        # Zonder pipefail telt alleen gzip: een mislukte dump heet dan "klaar" en verdringt goede back-ups.
+        set -o pipefail
         while true; do
           TS=$$(date +%Y%m%d-%H%M%S)
           if mysqldump -h database -u"$$DB_USERNAME" -p"$$DB_PASSWORD" \

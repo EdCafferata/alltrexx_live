@@ -118,6 +118,9 @@ rsync -a --delete frontend/build/ /Volumes/Backup-Ed/alltrexx-nas/frontend/build
 - `backup`-container draait: elk uur `mysqldump` → `./db-backups` (laatste 168 = 7 dagen).
   Geverifieerd: dumps ~360 KB (77 trackers + ~18k posities). `TZ=Europe/Amsterdam` zodat
   de timestamp in de bestandsnaam de wandklok volgt.
+- 24 dec 2026: `set -o pipefail` toegevoegd; daarvoor werd een mislukte `mysqldump` als "klaar" gelogd en bleef er
+  een lege dump van 20 bytes staan (22 dec gebeurd). **Nog niet op de NAS**: vereist een compose-wijziging + recreate.
+  Let op: de compose op de NAS heeft extra `APP_VLIEGTUIG_URL`-regels, dus voeg alleen de pipefail-regel toe.
 - Handmatige dump: `ssh -t Ed@192.168.1.179 'sudo sh ~/alltrexx-backup.sh'` (script leest het
   root-wachtwoord uit de container, dumpt → `db-backups/alltrexx-handmatig-<ts>.sql.gz`).
 - Restore: `gzip -dc <dump>.sql.gz | sudo /usr/local/bin/docker exec -i alltrexx-db mysql -uroot -p<pw> alltrexx`.
