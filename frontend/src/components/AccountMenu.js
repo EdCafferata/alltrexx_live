@@ -40,7 +40,7 @@ export default function AccountMenu() {
   // Faalt de backend, dan tonen we de gebruiker toch (zonder Pro-opties).
   const koppelAbonnement = (g) => {
     if (!g) { setGebruiker(null); return; }
-    aanmeldenGebruiker(g.userRecordName, g.naam, g.isBeheerder)
+    aanmeldenGebruiker(g.userRecordName, g.naam)
       .then(u => setGebruiker({ ...g, abonnement: u.abonnement }))
       .catch(() => setGebruiker({ ...g, abonnement: 'FREE' }));
   };

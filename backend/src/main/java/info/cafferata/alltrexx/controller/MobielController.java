@@ -27,23 +27,26 @@ import java.util.Map;
 @CrossOrigin(origins = "*")
 public class MobielController {
 
+    static final int POSITIES_PER_UUR = 2000;
+
     private final MobielService mobielService;
     private final RateLimiter rateLimiter;
 
     @PostMapping("/positie")
     public ResponseEntity<Positie> nieuwePositie(@RequestBody Map<String, Object> body) {
-        String token = (String) body.get("token");
-        if (token == null || token.isBlank()) {
+        if (!(body.get("token") instanceof String token) || token.isBlank() || token.length() > 100) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token ontbreekt");
         }
-        if (body.get("lat") == null || body.get("lon") == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "lat en lon zijn verplicht");
+        // Alleen tegen het volschrijven van de database: de apps sturen er hoogstens 720 per uur, en na een
+        // periode zonder verbinding alles tegelijk.
+        if (!rateLimiter.probeer("positie:" + token, POSITIES_PER_UUR, Duration.ofHours(1))) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Te veel posities");
         }
-        double lat      = ((Number) body.get("lat")).doubleValue();
-        double lon      = ((Number) body.get("lon")).doubleValue();
-        double snelheid = body.get("snelheid") != null ? ((Number) body.get("snelheid")).doubleValue() : 0;
-        double koers    = body.get("koers")    != null ? ((Number) body.get("koers")).doubleValue()    : 0;
-        double hoogte   = body.get("hoogte")   != null ? ((Number) body.get("hoogte")).doubleValue()   : 0;
+        double lat = getal(body, "lat", Double.NaN), lon = getal(body, "lon", Double.NaN);
+        if (!(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) {       // NaN = ontbreekt of geen getal
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "lat en lon zijn verplicht en moeten geldig zijn");
+        }
+        double snelheid = getal(body, "snelheid", 0), koers = getal(body, "koers", 0), hoogte = getal(body, "hoogte", 0);
 
         try {
             Positie opgeslagen = mobielService.slaPositieOpViaToken(token, lat, lon, snelheid, koers, hoogte);
@@ -52,6 +55,10 @@ public class MobielController {
             // onbekende of inactieve token → 403 (toestel niet (meer) geactiveerd/geabonneerd)
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
         }
+    }
+
+    private static double getal(Map<String, Object> body, String veld, double anders) {
+        return body.get(veld) instanceof Number n && Double.isFinite(n.doubleValue()) ? n.doubleValue() : anders;
     }
 
     /**

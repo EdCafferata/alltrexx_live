@@ -66,7 +66,7 @@ function alltrexx_admin_menu() {
 add_action('admin_menu', 'alltrexx_admin_menu');
 
 function alltrexx_settings_page() {
-    if (isset($_POST['alltrexx_api_url'])) {
+    if (isset($_POST['alltrexx_api_url']) && check_admin_referer('alltrexx_instellingen')) {
         update_option('alltrexx_api_url', sanitize_url($_POST['alltrexx_api_url']));
         echo '<div class="updated"><p>Instellingen opgeslagen.</p></div>';
     }
@@ -75,6 +75,7 @@ function alltrexx_settings_page() {
     <div class="wrap">
         <h1>⚓ Alltrexx Live instellingen</h1>
         <form method="post">
+            <?php wp_nonce_field('alltrexx_instellingen'); ?>
             <table class="form-table">
                 <tr>
                     <th>API URL</th>

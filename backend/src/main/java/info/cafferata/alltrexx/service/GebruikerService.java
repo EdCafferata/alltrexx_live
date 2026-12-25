@@ -35,13 +35,13 @@ public class GebruikerService {
     }
 
     /** Upsert bij login: maakt het account aan (FREE) of werkt naam/laatsteLogin bij.
-     *  Beheerders én vaste PRO-accounts krijgen automatisch PRO. */
+     *  Alleen de vaste accounts uit de serverinstelling zijn beheerder en krijgen automatisch PRO. */
     @Transactional
-    public Gebruiker aanmelden(String externeId, String naam, boolean beheerder) {
+    public Gebruiker aanmelden(String externeId, String naam) {
         Gebruiker g = repo.findByExterneId(externeId).orElseGet(() ->
             Gebruiker.builder().externeId(externeId).abonnement("FREE").build());
         if (naam != null && !naam.isBlank()) g.setNaam(naam.trim());
-        boolean isAdmin = beheerder || proAccounts().contains(externeId);
+        boolean isAdmin = proAccounts().contains(externeId);
         g.setBeheerder(isAdmin);
         if (isAdmin) g.setAbonnement("PRO"); // beheerder/vast PRO = volledige toegang
         g.setLaatsteLogin(LocalDateTime.now());

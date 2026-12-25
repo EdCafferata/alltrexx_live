@@ -62,7 +62,7 @@ docker-compose.yml · database/init.sql
 | POST | `/api/mobiel/positie` `{token,lat,lon,snelheid?,koers?,hoogte?}` | toestel-token |
 | POST/DELETE | `/api/mobiel/verwijder` · `/api/mobiel/tracker` `{token}` → wist eigen tracker + posities (5.1.1(v)) | toestel-token |
 | POST | `/api/sleutel/gratis` `{naam?,type?,bron?}` → tracker met UUID-token (FREE; `bron` bv. `rnh`, `[a-z0-9-]{1,20}`); rate-limit 5/IP/uur + 200/uur totaal → 429 | nee |
-| POST | `/api/gebruikers/aanmelden` `{externeId,naam?,beheerder?}` (upsert) | nee |
+| POST | `/api/gebruikers/aanmelden` `{externeId,naam?}` (upsert; beheerder alleen via `PRO_ACCOUNT_IDS`) | nee |
 | GET | `/api/gebruikers` · PUT `/{id}/abonnement` `{abonnement}` · DELETE `/{id}` | X-Admin-Key |
 | POST | `/api/trackers/positie` | JWT (legacy) |
 

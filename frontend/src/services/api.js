@@ -29,8 +29,8 @@ export const meldTracker = (trackerId, reden) =>
   api.post('/meld', { trackerId, reden }).then(r => r.data);
 
 /** Meld de ingelogde gebruiker aan bij de backend (upsert) → geeft abonnement terug */
-export const aanmeldenGebruiker = (externeId, naam, beheerder) =>
-  api.post('/gebruikers/aanmelden', { externeId, naam, beheerder }).then(r => r.data);
+export const aanmeldenGebruiker = (externeId, naam) =>
+  api.post('/gebruikers/aanmelden', { externeId, naam }).then(r => r.data);
 
 /** Stuur positie vanuit app */
 export const stuurPositie = (data, token) =>

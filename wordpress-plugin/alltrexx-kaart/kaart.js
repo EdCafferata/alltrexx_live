@@ -23,7 +23,7 @@
 
     function maakDivIcoon(type, koers) {
         return L.divIcon({
-            html: `<div style="font-size:22px;transform:rotate(${koers || 0}deg);
+            html: `<div style="font-size:22px;transform:rotate(${Number(koers) || 0}deg);
                               filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))">
                      ${ICOON[type] || '📍'}
                    </div>`,
@@ -32,6 +32,9 @@
             iconAnchor: [16, 16],
         });
     }
+
+    // De naam kiest de gebruiker zelf: nooit als HTML in de pagina zetten.
+    const veilig = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
     document.querySelectorAll('[data-api]').forEach(el => {
         const apiUrl = el.dataset.api;
@@ -66,7 +69,7 @@
                             }).addTo(kaart);
 
                             m.bindPopup(`
-                                <strong>${ICOON[pos.type] || ''} ${pos.trackerNaam}</strong><br>
+                                <strong>${ICOON[pos.type] || ''} ${veilig(pos.trackerNaam)}</strong><br>
                                 🚀 ${pos.snelheid.toFixed(1)} km/u &nbsp;
                                 🧭 ${pos.koers.toFixed(0)}°<br>
                                 <small>${new Date(pos.tijdstip).toLocaleString('nl-NL')}</small>
