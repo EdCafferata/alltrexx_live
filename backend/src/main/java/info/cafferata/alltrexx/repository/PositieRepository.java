@@ -2,6 +2,7 @@ package info.cafferata.alltrexx.repository;
 
 import info.cafferata.alltrexx.model.Positie;
 import info.cafferata.alltrexx.model.Tracker;
+import info.cafferata.alltrexx.model.TrackerType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -77,6 +78,17 @@ public interface PositieRepository extends JpaRepository<Positie, Long> {
     """)
     List<Positie> findRoute(@Param("trackerId") Long trackerId,
                             @Param("vanaf") LocalDateTime vanaf);
+
+    /** Routes van alle actieve trackers van een type: rijen [trackerId, lat, lon], per tracker op tijd */
+    @Query("""
+        SELECT p.tracker.id, p.lat, p.lon FROM Positie p
+        WHERE p.tracker.type = :type
+        AND p.tracker.actief = true
+        AND p.tijdstip >= :vanaf
+        ORDER BY p.tracker.id, p.tijdstip
+    """)
+    List<Object[]> findRoutesPerType(@Param("type") TrackerType type,
+                                     @Param("vanaf") LocalDateTime vanaf);
 
     /** Laatste update + aantal posities per bron (AISHUB, KPLER, APP, ...) */
     @Query("""

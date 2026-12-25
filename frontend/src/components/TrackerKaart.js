@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Polyline, LayerGroup, useMap, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { getLiveKaart, getRoute, getRouteTussen, meldTracker } from '../services/api';
+import { getLiveKaart, getRoute, getRoutesPerType, getRouteTussen, MAX_UUR_PER_TYPE, meldTracker } from '../services/api';
 import RoutePlayback from './RoutePlayback';
 import './TrackerKaart.css';
 
@@ -430,6 +430,12 @@ export default function TrackerKaart() {
   useEffect(() => {
     const actieveTypes = Object.keys(typeOpties).filter(t => typeOpties[t].routes);
     if (actieveTypes.length === 0) { setTypeRoutes({}); return; }
+    if (routeUur <= MAX_UUR_PER_TYPE) {
+      Promise.all(actieveTypes.map(t => getRoutesPerType(t, routeUur).catch(() => ({}))))
+        .then(perType => setTypeRoutes(Object.assign({}, ...perType)));
+      return;
+    }
+    // Langere periode: per tracker, anders wordt één antwoord te groot.
     const trackers = positiesRef.current.filter(p => actieveTypes.includes(p.type));
     Promise.all(
       trackers.map(p =>

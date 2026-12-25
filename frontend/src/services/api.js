@@ -13,6 +13,13 @@ export const getLivePerType = (type) =>
 export const getRoute = (trackerId, uur = 24) =>
   api.get(`/kaart/route/${trackerId}`, { params: { uur } }).then(r => r.data);
 
+/** Langste periode die getRoutesPerType aankan (zelfde grens als de server) */
+export const MAX_UUR_PER_TYPE = 168;
+
+/** Routes van alle trackers van een type in één verzoek: { trackerId: [[lat, lon], ...] } */
+export const getRoutesPerType = (type, uur = 24) =>
+  api.get(`/kaart/routes/${type}`, { params: { uur } }).then(r => r.data);
+
 /** Route van een tracker binnen een tijdvenster (ISO-datetimes 'van' en 'tot') */
 export const getRouteTussen = (trackerId, van, tot) =>
   api.get(`/kaart/route/${trackerId}`, { params: { van, tot } }).then(r => r.data);

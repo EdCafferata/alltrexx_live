@@ -56,7 +56,7 @@ docker-compose.yml · database/init.sql
 ## API endpoints
 | Method | URL | Auth |
 |--------|-----|------|
-| GET | `/api/kaart/live` · `/live/{type}` · `/route/{id}?uur=` · `/bronnen` | nee |
+| GET | `/api/kaart/live` · `/live/{type}` · `/route/{id}?uur=` · `/routes/{type}?uur=` (max 168) · `/bronnen` | nee |
 | GET/POST | `/api/admin/trackers` · DELETE `/{id}` · DELETE `/{id}/posities` | X-Admin-Key |
 | GET | `/api/admin/vliegtuig/icao?reg=` | X-Admin-Key |
 | POST | `/api/mobiel/positie` `{token,lat,lon,snelheid?,koers?,hoogte?}` | toestel-token |

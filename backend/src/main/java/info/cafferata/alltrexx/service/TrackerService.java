@@ -12,8 +12,12 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -232,6 +236,35 @@ public class TrackerService {
                 .map(PositieDto::van)
                 .toList())
             .orElse(List.of());
+    }
+
+    /** Langste periode voor {@link #routesPerType}; langer gaat per tracker via {@link #route}. */
+    public static final int MAX_UUR_PER_TYPE = 168;
+
+    private record RoutesSleutel(TrackerType type, int uur) {}
+    private record RoutesAntwoord(Map<Long, List<double[]>> routes, Instant opgehaald) {}
+    private final Map<RoutesSleutel, RoutesAntwoord> routesPerType = new HashMap<>();
+
+    /**
+     * Routes van alle actieve trackers van een type in een keer: trackerId -> [[lat, lon], ...] (#54).
+     * Elke bezoeker vraagt dit bij het openen van de kaart, dus het antwoord blijft een minuut staan.
+     */
+    public synchronized Map<Long, List<double[]>> routesPerType(TrackerType type, int uur) {
+        Instant nu = Instant.now();
+        routesPerType.values().removeIf(a -> a.opgehaald().plusSeconds(60).isBefore(nu));
+        RoutesSleutel sleutel = new RoutesSleutel(type, uur);
+        RoutesAntwoord bewaard = routesPerType.get(sleutel);
+        if (bewaard != null) return bewaard.routes();
+
+        Map<Long, List<double[]>> routes = new LinkedHashMap<>();
+        for (Object[] rij : positieRepo.findRoutesPerType(type, LocalDateTime.now().minusHours(uur))) {
+            routes.computeIfAbsent((Long) rij[0], id -> new ArrayList<>())
+                .add(new double[]{(double) rij[1], (double) rij[2]});
+        }
+        // Begrensd, zodat steeds een andere periode vragen het geheugen niet vult.
+        if (routesPerType.size() >= 20) routesPerType.clear();
+        routesPerType.put(sleutel, new RoutesAntwoord(routes, nu));
+        return routes;
     }
 
     /** Route van een tracker binnen een expliciet tijdvenster (begin/eind). */

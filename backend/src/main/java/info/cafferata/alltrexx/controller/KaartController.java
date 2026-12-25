@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Publieke API voor de kaart — geen authenticatie vereist voor lezen.
@@ -67,5 +68,17 @@ public class KaartController {
             return ResponseEntity.ok(trackerService.routeTussen(trackerId, van, tot));
         }
         return ResponseEntity.ok(trackerService.route(trackerId, uur));
+    }
+
+    /**
+     * Routes van alle trackers van een type in een keer: {"trackerId": [[lat, lon], ...]}.
+     * GET /api/kaart/routes/BOAT?uur=24 (1 t/m 168 uur, anders 400)
+     */
+    @GetMapping("/routes/{type}")
+    public ResponseEntity<Map<Long, List<double[]>>> routesPerType(
+            @PathVariable TrackerType type,
+            @RequestParam(defaultValue = "24") int uur) {
+        if (uur < 1 || uur > TrackerService.MAX_UUR_PER_TYPE) return ResponseEntity.badRequest().build();
+        return ResponseEntity.ok(trackerService.routesPerType(type, uur));
     }
 }
