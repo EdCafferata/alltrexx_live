@@ -36,9 +36,9 @@ meerdere bronnen per type (AIS, ADS-B, mobiele app).
 ## Structuur (modulair — kleine losse bestanden)
 ```
 backend/  Spring Boot
-  controller/  KaartController, TrackerController, AdminController, VliegtuigController,
+  controller/  KaartController, AdminController, VliegtuigController,
                MobielController, SleutelController, GebruikerController
-  scheduler/   AisHubScheduler, VliegtuigScheduler, KplerScheduler, MarineTrafficScheduler
+  scheduler/   AisHubScheduler, VliegtuigScheduler, KplerScheduler
   service/     TrackerService, VliegtuigService, MobielService, SleutelService, GebruikerService
   security/    AdminKey (herbruikbare X-Admin-Key-check)
   model/       Tracker (+ telefoon, token, abonnement), Positie, TrackerType, Gebruiker
@@ -64,7 +64,6 @@ docker-compose.yml · database/init.sql
 | POST | `/api/sleutel/gratis` `{naam?,type?,bron?}` → tracker met UUID-token (FREE; `bron` bv. `rnh`, `[a-z0-9-]{1,20}`); rate-limit 5/IP/uur + 200/uur totaal → 429 | nee |
 | POST | `/api/gebruikers/aanmelden` `{externeId,naam?}` (upsert; beheerder alleen via `PRO_ACCOUNT_IDS`) | nee |
 | GET | `/api/gebruikers` · PUT `/{id}/abonnement` `{abonnement}` · DELETE `/{id}` | X-Admin-Key |
-| POST | `/api/trackers/positie` | JWT (legacy) |
 
 TrackerType: `BOAT` · `BIKE` · `CAR` · `PLANE` · `PERSON` · `TRAIN`
 
@@ -276,7 +275,12 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - `io.jsonwebtoken:jjwt-*` stond in `backend/pom.xml` maar werd nergens in de code gebruikt. Verwijderd vanwege
   GHSA-j78m-9g88-c867 (high, geen gepatchte versie). Build, 3 tests en opstarten met H2 geslaagd.
 - De live jar op de NAS bevat de library nog tot de volgende backend-deploy; niet via de app-code bereikbaar.
-- `JWT_SECRET` blijft verplicht: de properties verwijzen er nog naar.
+
+## Dode code weg (25 dec 2026, #55)
+- `TrackerController` (`/api/trackers`), `MarineTrafficScheduler`, `/api/auth/**`, `bewaarTrack`/`zoekTracks`, `stuurPositie`
+  en de properties `app.jwt.*`/`app.marinetraffic.*` zijn verwijderd. De backend start nu zonder `JWT_SECRET`.
+- `JWT_SECRET` en `MARINETRAFFIC_API_KEY` staan bewust nog in `docker-compose.yml`: de vorige jar start niet zonder
+  `JWT_SECRET`, dus dat is nodig om terug te kunnen. Weghalen nadat de nieuwe versie (#51) goed draait.
 
 ## Meettijd van app-posities (25 dec 2026)
 - `POST /api/mobiel/positie` kent een optioneel veld `tijdstip` (epoch-ms). Ontbreekt het of ligt het in de toekomst: aankomsttijd.

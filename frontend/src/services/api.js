@@ -32,12 +32,6 @@ export const meldTracker = (trackerId, reden) =>
 export const aanmeldenGebruiker = (externeId, naam) =>
   api.post('/gebruikers/aanmelden', { externeId, naam }).then(r => r.data);
 
-/** Stuur positie vanuit app */
-export const stuurPositie = (data, token) =>
-  api.post('/trackers/positie', data, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-
 // ── Beheer (admin-key in header X-Admin-Key) ────────────────────────────────
 const adminHeaders = (key) => ({ headers: { 'X-Admin-Key': key } });
 

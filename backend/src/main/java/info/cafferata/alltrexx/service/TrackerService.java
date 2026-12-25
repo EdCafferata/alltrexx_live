@@ -45,11 +45,6 @@ public class TrackerService {
         return trackerRepo.findByExterneId(externeId);
     }
 
-    @Transactional
-    public Tracker slaTrackerOp(Tracker tracker) {
-        return trackerRepo.save(tracker);
-    }
-
     /**
      * Voeg een tracker toe of werk hem bij op basis van externeId (AIS/MMSI).
      * Bestaat er al een tracker met dat externeId, dan worden de meegegeven velden
@@ -100,7 +95,7 @@ public class TrackerService {
     /**
      * Werk de scheepsgegevens van een tracker bij (op externeId/MMSI).
      * Lege waarden worden genegeerd zodat bestaande gegevens niet worden gewist.
-     * Bootnaam komt doorgaans van MarineTraffic (SHIPNAME), schipper handmatig/via app.
+     * Bootnaam komt doorgaans uit de AIS-bron, schipper handmatig/via app.
      */
     @Transactional
     public void werkScheepsgegevensBij(String externeId, String bootnaam, String schipper) {

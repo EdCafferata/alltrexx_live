@@ -248,7 +248,7 @@ op hun **externe sleutel** en slaat posities op. Bewust gescheiden bestanden.
 ### Backend modulariteit (kleine losse delen)
 `AdminKey` (gedeelde key-check), `VliegtuigService`/`VliegtuigController`,
 `MobielService`/`MobielController`, `AisHubScheduler`, `VliegtuigScheduler`,
-`KplerScheduler`, `MarineTrafficScheduler`. `TrackerService` gaat puur over
+`KplerScheduler`. `TrackerService` gaat puur over
 trackers/posities. `AlltrexxApplication.main` zet `TimeZone.setDefault("Europe/Amsterdam")`.
 
 ### Deploy & infra (Synology — hard geleerd)

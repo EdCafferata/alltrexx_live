@@ -34,12 +34,12 @@ vereisen een Build/recreate. Zie `DEPLOY_NAS.md`.
 | Variabele | Omschrijving |
 |---|---|
 | `DB_ROOT_PASSWORD` / `DB_USERNAME` / `DB_PASSWORD` | MySQL |
-| `JWT_SECRET` | JWT (legacy positie-endpoint) |
+| `JWT_SECRET` | niet meer gebruikt; alleen nodig om terug te gaan naar een jar van vóór #55 |
 | `ADMIN_API_KEY` | beheer-key (header `X-Admin-Key`) |
 | `PRO_ACCOUNT_IDS` | vaste PRO-accounts: opake CloudKit-ID's, komma-gescheiden (leeg = geen) |
 | `AISHUB_USERNAME` | AISHub station-handle (boten/AIS) |
 | `KPLER_TOKEN` | Kpler (tweede AIS-bron, wacht op grant) |
-| `MARINETRAFFIC_API_KEY` | MarineTraffic (legacy/uit) |
+| `MARINETRAFFIC_API_KEY` | niet meer gebruikt (#55) |
 | `SPRING_PROFILES_ACTIVE=prod` | prod-config |
 | `SPRING_CODEC_MAX_IN_MEMORY_SIZE=16MB` | grote AISHub-respons (>256 KB) |
 | `TZ=Europe/Amsterdam` | tijdzone (ook hard in `main()` gezet) |

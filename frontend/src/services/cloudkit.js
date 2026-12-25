@@ -78,30 +78,3 @@ function identiteitNaarGebruiker(identity) {
     isBeheerder: email === BEHEERDER_EMAIL,
   };
 }
-
-// ── Trackdata opslaan in CloudKit (alle 5 typen) ─────────────────────────────
-// Records van type 'Track' in de private database van de gebruiker.
-export async function bewaarTrack({ trackerId, type, punten }) {
-  const container = await laadCloudKit();
-  const db = container.privateCloudDatabase;
-  return db.saveRecords([{
-    recordType: 'Track',
-    fields: {
-      trackerId: { value: trackerId },
-      type:      { value: type },        // BOAT | BIKE | CAR | PLANE | PERSON
-      punten:    { value: JSON.stringify(punten) },
-      opgeslagen:{ value: Date.now() },
-    },
-  }]);
-}
-
-// ── Beheer (alleen beheerder): zoeken in de publieke database ────────────────
-export async function zoekTracks({ type, vanaf } = {}) {
-  const container = await laadCloudKit();
-  const db = container.publicCloudDatabase;
-  const filters = [];
-  if (type)  filters.push({ fieldName: 'type', comparator: 'EQUALS', fieldValue: { value: type } });
-  if (vanaf) filters.push({ fieldName: 'opgeslagen', comparator: 'GREATER_THAN', fieldValue: { value: vanaf } });
-  const res = await db.performQuery({ recordType: 'Track', filterBy: filters });
-  return res.records;
-}
