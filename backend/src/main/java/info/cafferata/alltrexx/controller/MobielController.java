@@ -3,6 +3,7 @@ package info.cafferata.alltrexx.controller;
 import info.cafferata.alltrexx.model.Positie;
 import info.cafferata.alltrexx.security.RateLimiter;
 import info.cafferata.alltrexx.service.MobielService;
+import info.cafferata.alltrexx.service.NaamFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -32,6 +33,7 @@ public class MobielController {
 
     private final MobielService mobielService;
     private final RateLimiter rateLimiter;
+    private final NaamFilter naamFilter;
 
     @PostMapping("/positie")
     public ResponseEntity<Positie> nieuwePositie(@RequestBody Map<String, Object> body) {
@@ -63,6 +65,31 @@ public class MobielController {
 
     private static double getal(Map<String, Object> body, String veld, double anders) {
         return body.get(veld) instanceof Number n && Double.isFinite(n.doubleValue()) ? n.doubleValue() : anders;
+    }
+
+    /**
+     * Naam van de eigen tracker wijzigen.
+     * POST /api/mobiel/naam, body { "token": "...", "naam": "..." }; zelfde naamregels als bij een nieuwe sleutel.
+     */
+    @PostMapping("/naam")
+    public ResponseEntity<Map<String, Object>> wijzigNaam(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+        if (!rateLimiter.probeer("naam:ip:" + RateLimiter.clientIp(request), 20, Duration.ofHours(1))) {
+            throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Te veel verzoeken — probeer het later opnieuw");
+        }
+        if (!(body.get("token") instanceof String token) || token.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token ontbreekt");
+        }
+        String naam = body.get("naam") instanceof String s ? s.trim() : "";
+        if (naam.length() > 100) naam = naam.substring(0, 100);
+        if (naam.isEmpty() || !naamFilter.isToegestaan(naam)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Deze naam is niet toegestaan. Kies een andere naam.");
+        }
+        try {
+            mobielService.wijzigNaamViaToken(token.trim(), naam);
+            return ResponseEntity.ok(Map.of("naam", naam));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());
+        }
     }
 
     /**

@@ -66,6 +66,18 @@ class MisbruikTest {
     }
 
     @Test
+    void naamWijzigenAlleenMetEigenToken() throws Exception {
+        Tracker t = trackers.save(Tracker.builder().naam("oud").type(TrackerType.BIKE).token("naam").actief(true).build());
+        stuur("/api/mobiel/naam", "203.0.113.7", "{\"token\":\"onbekend\",\"naam\":\"nieuw\"}").andExpect(status().isForbidden());
+        stuur("/api/mobiel/naam", "203.0.113.7", "{\"naam\":\"nieuw\"}").andExpect(status().isUnauthorized());
+        stuur("/api/mobiel/naam", "203.0.113.7", "{\"token\":\"naam\",\"naam\":\"  \"}").andExpect(status().isBadRequest());
+        stuur("/api/mobiel/naam", "203.0.113.7", "{\"token\":\"naam\",\"naam\":\"hitler\"}").andExpect(status().isBadRequest());
+        assertThat(trackers.findById(t.getId()).orElseThrow().getNaam()).isEqualTo("oud");
+        stuur("/api/mobiel/naam", "203.0.113.7", "{\"token\":\"naam\",\"naam\":\" nieuw \"}").andExpect(status().isOk());
+        assertThat(trackers.findById(t.getId()).orElseThrow().getNaam()).isEqualTo("nieuw");
+    }
+
+    @Test
     void positiesPerTokenGelimiteerd() throws Exception {
         for (int i = 0; i < MobielController.POSITIES_PER_UUR; i++) stuur("/api/mobiel/positie", "203.0.113.4", "{\"token\":\"vol\",\"lat\":52,\"lon\":4}").andExpect(status().isForbidden());
         stuur("/api/mobiel/positie", "203.0.113.4", "{\"token\":\"vol\",\"lat\":52,\"lon\":4}").andExpect(status().isTooManyRequests());

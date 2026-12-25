@@ -70,6 +70,15 @@ public class MobielService {
         }
     }
 
+    /** Wijzig de naam van de tracker die bij deze toestel-token hoort. */
+    @Transactional
+    public void wijzigNaamViaToken(String token, String naam) {
+        trackerRepo.findByToken(token)
+            .filter(Tracker::isActief)
+            .orElseThrow(() -> new IllegalArgumentException("Onbekende of inactieve token"))
+            .setNaam(naam);
+    }
+
     /**
      * In-app dataverwijdering (App Store 5.1.1(v)): wis de tracker die bij deze
      * toestel-token hoort, inclusief al zijn posities. Alleen de houder van de token
