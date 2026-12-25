@@ -1,7 +1,10 @@
 package info.cafferata.alltrexx.controller;
 
 import info.cafferata.alltrexx.model.Melding;
+import info.cafferata.alltrexx.model.Tracker;
+import info.cafferata.alltrexx.model.TrackerType;
 import info.cafferata.alltrexx.repository.MeldingRepository;
+import info.cafferata.alltrexx.repository.TrackerRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -24,6 +27,7 @@ class MisbruikTest {
 
     @Autowired MockMvc mvc;
     @Autowired MeldingRepository meldingen;
+    @Autowired TrackerRepository trackers;
 
     private ResultActions stuur(String pad, String ip, String json) throws Exception {
         return mvc.perform(post(pad).header("X-Real-IP", ip).contentType(MediaType.APPLICATION_JSON).content(json));
@@ -50,6 +54,15 @@ class MisbruikTest {
             stuur("/api/mobiel/positie", "203.0.113.3", s).andExpect(status().isBadRequest());
         stuur("/api/mobiel/positie", "203.0.113.3", "{\"token\":5,\"lat\":52,\"lon\":4}").andExpect(status().isUnauthorized());
         stuur("/api/mobiel/positie", "203.0.113.3", "{\"token\":\"onbekend\",\"lat\":52,\"lon\":4}").andExpect(status().isForbidden());
+    }
+
+    @Test
+    void teOudePositieGeeft400() throws Exception {
+        trackers.save(Tracker.builder().naam("t").type(TrackerType.BIKE).token("tijd").actief(true).build());
+        String json = "{\"token\":\"tijd\",\"lat\":52,\"lon\":4,\"tijdstip\":%d}";
+        long nu = System.currentTimeMillis(), dag = 24 * 60 * 60 * 1000L;
+        stuur("/api/mobiel/positie", "203.0.113.6", json.formatted(nu - dag)).andExpect(status().isOk());
+        stuur("/api/mobiel/positie", "203.0.113.6", json.formatted(nu - 8 * dag)).andExpect(status().isBadRequest());
     }
 
     @Test

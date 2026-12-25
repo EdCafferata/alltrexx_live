@@ -19,7 +19,8 @@ import java.util.Map;
  * abonnement/activatie per toestel. Geen JWT — de token is de sleutel.
  *
  * POST /api/mobiel/positie
- * Body: { "token": "...", "lat": 52.37, "lon": 4.89, "snelheid": 12.3, "koers": 180, "hoogte": 0 }
+ * Body: { "token": "...", "lat": 52.37, "lon": 4.89, "snelheid": 12.3, "koers": 180, "hoogte": 0, "tijdstip": 1766664000000 }
+ * snelheid in km/u; tijdstip (optioneel) = meettijd in epoch-milliseconden, hoogstens 7 dagen oud (anders 400).
  */
 @RestController
 @RequestMapping("/api/mobiel")
@@ -47,10 +48,13 @@ public class MobielController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "lat en lon zijn verplicht en moeten geldig zijn");
         }
         double snelheid = getal(body, "snelheid", 0), koers = getal(body, "koers", 0), hoogte = getal(body, "hoogte", 0);
+        Long tijdstip = body.get("tijdstip") instanceof Number n ? n.longValue() : null;
 
         try {
-            Positie opgeslagen = mobielService.slaPositieOpViaToken(token, lat, lon, snelheid, koers, hoogte);
+            Positie opgeslagen = mobielService.slaPositieOpViaToken(token, lat, lon, snelheid, koers, hoogte, tijdstip);
             return ResponseEntity.ok(opgeslagen);
+        } catch (MobielService.PositieTeOudException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
         } catch (IllegalArgumentException e) {
             // onbekende of inactieve token → 403 (toestel niet (meer) geactiveerd/geabonneerd)
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, e.getMessage());

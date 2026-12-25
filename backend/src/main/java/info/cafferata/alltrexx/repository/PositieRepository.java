@@ -30,15 +30,21 @@ public interface PositieRepository extends JpaRepository<Positie, Long> {
      * SUBQUERY) — bij groei van de posities-tabel (100k+ rijen) werd de oude
      * gecorreleerde-subquery-variant onbruikbaar traag (bleef hangen, zie #14).
      * Deze GROUP BY + JOIN-vorm gebruikt idx_tracker_tijd efficiënt en blijft
-     * ook bij veel data snel.
+     * ook bij veel data snel. Bij een gelijk tijdstip telt alleen het hoogste id, zodat
+     * een tracker nooit dubbel op de kaart komt (#56).
      */
     @Query(value = """
         SELECT p.* FROM posities p
         INNER JOIN (
-            SELECT tracker_id, MAX(tijdstip) AS max_tijdstip
-            FROM posities
-            GROUP BY tracker_id
-        ) laatste ON laatste.tracker_id = p.tracker_id AND laatste.max_tijdstip = p.tijdstip
+            SELECT MAX(q.id) AS id
+            FROM posities q
+            INNER JOIN (
+                SELECT tracker_id, MAX(tijdstip) AS max_tijdstip
+                FROM posities
+                GROUP BY tracker_id
+            ) laatste ON laatste.tracker_id = q.tracker_id AND laatste.max_tijdstip = q.tijdstip
+            GROUP BY q.tracker_id
+        ) uniek ON uniek.id = p.id
         INNER JOIN trackers t ON t.id = p.tracker_id
         WHERE t.actief = true
     """, nativeQuery = true)
@@ -48,10 +54,15 @@ public interface PositieRepository extends JpaRepository<Positie, Long> {
     @Query(value = """
         SELECT p.* FROM posities p
         INNER JOIN (
-            SELECT tracker_id, MAX(tijdstip) AS max_tijdstip
-            FROM posities
-            GROUP BY tracker_id
-        ) laatste ON laatste.tracker_id = p.tracker_id AND laatste.max_tijdstip = p.tijdstip
+            SELECT MAX(q.id) AS id
+            FROM posities q
+            INNER JOIN (
+                SELECT tracker_id, MAX(tijdstip) AS max_tijdstip
+                FROM posities
+                GROUP BY tracker_id
+            ) laatste ON laatste.tracker_id = q.tracker_id AND laatste.max_tijdstip = q.tijdstip
+            GROUP BY q.tracker_id
+        ) uniek ON uniek.id = p.id
         INNER JOIN trackers t ON t.id = p.tracker_id
         WHERE t.actief = true AND t.type = :type
     """, nativeQuery = true)

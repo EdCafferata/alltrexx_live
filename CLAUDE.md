@@ -278,6 +278,11 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - De live jar op de NAS bevat de library nog tot de volgende backend-deploy; niet via de app-code bereikbaar.
 - `JWT_SECRET` blijft verplicht: de properties verwijzen er nog naar.
 
+## Meettijd van app-posities (25 dec 2026)
+- `POST /api/mobiel/positie` kent een optioneel veld `tijdstip` (epoch-ms). Ontbreekt het of ligt het in de toekomst: aankomsttijd.
+  Ouder dan 7 dagen: 400, de apps beschouwen de positie dan als afgehandeld (#48). `snelheid` is km/u.
+- Gelijk tijdstip: alleen het hoogste `id` telt als laatste positie (#56). Nog niet live, gaat mee met de deploy van #51.
+
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
 - [ ] Abonnement per toestel (gate op `actief`/token)
