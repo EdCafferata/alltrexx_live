@@ -212,9 +212,20 @@ public class TrackerService {
         return posities;
     }
 
-    /** Laatste update + aantal per databron (voor de bron-ticker) */
-    public List<info.cafferata.alltrexx.repository.PositieRepository.BronStatus> bronnenStatus() {
-        return positieRepo.findLaatsteUpdatePerBron();
+    private List<PositieRepository.BronStatus> bronnen;
+    private Instant bronnenOpgehaald;
+
+    /**
+     * Laatste update + aantal per databron (voor de bron-ticker). De query telt alle posities en
+     * elke open pagina vraagt dit elke minuut, dus het antwoord blijft een minuut staan (#52).
+     */
+    public synchronized List<PositieRepository.BronStatus> bronnenStatus() {
+        Instant nu = Instant.now();
+        if (bronnen == null || bronnenOpgehaald.plusSeconds(60).isBefore(nu)) {
+            bronnen = positieRepo.findLaatsteUpdatePerBron();
+            bronnenOpgehaald = nu;
+        }
+        return bronnen;
     }
 
     /** Route van een tracker over de afgelopen X uur */

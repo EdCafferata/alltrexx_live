@@ -53,6 +53,16 @@ class AisPositieTest {
     }
 
     @Test
+    void bronnenStatusBlijftEenMinuutStaan() {
+        TrackerService vers = new TrackerService(null, positieRepo, null);
+        stuur("AISHUB", 52, Instant.now().minus(Duration.ofHours(1)));
+        assertThat(vers.bronnenStatus()).hasSize(1);
+        stuur("KPLER", 52, Instant.now());
+        assertThat(vers.bronnenStatus()).hasSize(1);
+        assertThat(new TrackerService(null, positieRepo, null).bronnenStatus()).hasSize(2);
+    }
+
+    @Test
     void zonderMeettijdOfInDeToekomstGeldtNu() {
         assertThat(stuur("KPLER", 52, null)).isTrue();
         assertThat(live().getTijdstip()).isCloseTo(LocalDateTime.now(), within(10, ChronoUnit.SECONDS));
