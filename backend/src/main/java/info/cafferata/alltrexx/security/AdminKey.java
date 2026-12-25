@@ -18,10 +18,14 @@ public class AdminKey {
     @Value("${app.admin.api-key:}")
     private String adminKey;
 
+    public boolean klopt(String key) {
+        return adminKey != null && !adminKey.isBlank() && key != null
+                && MessageDigest.isEqual(adminKey.getBytes(StandardCharsets.UTF_8),
+                                         key.getBytes(StandardCharsets.UTF_8));
+    }
+
     public void controleer(String key) {
-        if (adminKey == null || adminKey.isBlank() || key == null
-                || !MessageDigest.isEqual(adminKey.getBytes(StandardCharsets.UTF_8),
-                                          key.getBytes(StandardCharsets.UTF_8))) {
+        if (!klopt(key)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "Ongeldige of ontbrekende admin-key");
         }

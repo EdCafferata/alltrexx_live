@@ -778,6 +778,9 @@ export default function TrackerKaart() {
                     </select>
                   </div>
                 </div>
+                {routeUur > MAX_UUR_PER_TYPE && (
+                  <small>Openbaar is alleen de route van de laatste 7 dagen. Ouder zie je alleen van je eigen tracker.</small>
+                )}
                 <button className="fab-menu-knop"
                   onClick={() => setZoomDoel(perType[type].map(p => [p.lat, p.lon]))}
                   disabled={perType[type].length === 0}>

@@ -9,9 +9,24 @@ export const getLiveKaart = () => api.get('/kaart/live').then(r => r.data);
 export const getLivePerType = (type) =>
   api.get(`/kaart/live/${type}`).then(r => r.data);
 
+/**
+ * Een route is openbaar tot 7 dagen terug; ouder geeft de server alleen met de eigen sleutel
+ * van die tracker of met de beheersleutel. Stuur mee wat in deze browser staat.
+ */
+const routeHeaders = (trackerId) => {
+  const headers = {};
+  try {
+    const eigen = JSON.parse(localStorage.getItem('alltrexx-sleutel'));
+    if (eigen?.token && String(eigen.id) === String(trackerId)) headers['X-Tracker-Token'] = eigen.token;
+    const beheer = localStorage.getItem('alltrexx-admin-key');
+    if (beheer) headers['X-Admin-Key'] = beheer;
+  } catch { /* geen of onleesbare opslag: alleen het openbare deel */ }
+  return headers;
+};
+
 /** Route van een tracker (laatste X uur) */
 export const getRoute = (trackerId, uur = 24) =>
-  api.get(`/kaart/route/${trackerId}`, { params: { uur } }).then(r => r.data);
+  api.get(`/kaart/route/${trackerId}`, { params: { uur }, headers: routeHeaders(trackerId) }).then(r => r.data);
 
 /** Langste periode die getRoutesPerType aankan (zelfde grens als de server) */
 export const MAX_UUR_PER_TYPE = 168;
@@ -22,7 +37,7 @@ export const getRoutesPerType = (type, uur = 24) =>
 
 /** Route van een tracker binnen een tijdvenster (ISO-datetimes 'van' en 'tot') */
 export const getRouteTussen = (trackerId, van, tot) =>
-  api.get(`/kaart/route/${trackerId}`, { params: { van, tot } }).then(r => r.data);
+  api.get(`/kaart/route/${trackerId}`, { params: { van, tot }, headers: routeHeaders(trackerId) }).then(r => r.data);
 
 /** Laatste update per databron (AISHUB, KPLER, ...) */
 export const getBronnen = () => api.get('/kaart/bronnen').then(r => r.data);

@@ -238,8 +238,14 @@ public class TrackerService {
             .orElse(List.of());
     }
 
-    /** Langste periode voor {@link #routesPerType}; langer gaat per tracker via {@link #route}. */
-    public static final int MAX_UUR_PER_TYPE = 168;
+    /** Zo ver terug is een route openbaar (7 dagen); ouder alleen met een sleutel (#49). */
+    public static final int MAX_UUR_OPENBAAR = 168;
+
+    /** Hoort deze sleutel bij deze tracker? */
+    public boolean isEigenSleutel(Long trackerId, String token) {
+        if (token == null || token.isBlank()) return false;
+        return trackerRepo.findByToken(token).filter(t -> t.getId().equals(trackerId)).isPresent();
+    }
 
     private record RoutesSleutel(TrackerType type, int uur) {}
     private record RoutesAntwoord(Map<Long, List<double[]>> routes, Instant opgehaald) {}
