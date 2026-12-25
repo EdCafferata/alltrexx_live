@@ -99,10 +99,10 @@ public class KplerScheduler {
             double koers = b.path("course").asDouble();
             String bootnaam = b.path("name").asText(null);
 
-            trackerService.slaPositieOp(mmsi, TrackerType.BOAT, bootnaam != null ? bootnaam : mmsi,
-                    lat, lon, snelheid, koers, 0, "KPLER");
+            boolean nieuw = trackerService.slaAisPositieOp(mmsi, bootnaam != null ? bootnaam : mmsi,
+                    lat, lon, snelheid, koers, "KPLER", AisTijd.lees(b.path("timestamp").asText(null)));
             trackerService.werkScheepsgegevensBij(mmsi, bootnaam, null);
-            opgeslagen++;
+            if (nieuw) opgeslagen++;
         }
         log.info("Kpler: {} van onze {} boten geüpdatet", opgeslagen, mmsis.size());
     }

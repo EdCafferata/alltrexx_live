@@ -9,7 +9,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -149,6 +151,32 @@ public class TrackerService {
             .build();
 
         return positieRepo.save(positie);
+    }
+
+    /**
+     * AIS-positie met de meettijd uit het bericht (#50). Twee bronnen vullen elkaar aan, dus een
+     * bericht dat niet nieuwer is dan wat we al hebben slaan we over. Zonder leesbare meettijd,
+     * of met een tijd in de toekomst, geldt het moment van ophalen.
+     *
+     * @return true als de positie is opgeslagen
+     */
+    @Transactional
+    public boolean slaAisPositieOp(String mmsi, String naam, double lat, double lon,
+                                   double snelheid, double koers, String bron, Instant gemeten) {
+        Instant nu = Instant.now();
+        if (gemeten == null) log.warn("{}: geen leesbare meettijd voor {}", bron, mmsi);
+        LocalDateTime tijdstip = LocalDateTime.ofInstant(
+            gemeten == null || gemeten.isAfter(nu) ? nu : gemeten, ZoneId.systemDefault());
+
+        boolean alNieuwer = trackerRepo.findByExterneId(mmsi)
+            .flatMap(positieRepo::findTopByTrackerOrderByTijdstipDesc)
+            .filter(p -> !tijdstip.isAfter(p.getTijdstip()))
+            .isPresent();
+        if (alNieuwer) return false;
+
+        slaPositieOp(mmsi, TrackerType.BOAT, naam, lat, lon, snelheid, koers, 0, bron)
+            .setTijdstip(tijdstip);
+        return true;
     }
 
     /** Alle laatste posities voor de live kaart */

@@ -94,10 +94,10 @@ public class AisHubScheduler {
             double koers = v.path("COG").asDouble();
             String bootnaam = v.path("NAME").asText(null);
 
-            trackerService.slaPositieOp(mmsi, TrackerType.BOAT, bootnaam != null ? bootnaam : mmsi,
-                    lat, lon, snelheid, koers, 0, "AISHUB");
+            boolean nieuw = trackerService.slaAisPositieOp(mmsi, bootnaam != null ? bootnaam : mmsi,
+                    lat, lon, snelheid, koers, "AISHUB", AisTijd.lees(v.path("TIME").asText(null)));
             trackerService.werkScheepsgegevensBij(mmsi, bootnaam, null);
-            opgeslagen++;
+            if (nieuw) opgeslagen++;
         }
         log.info("AISHub: {} van onze {} boten geüpdatet (direct op MMSI)",
                 opgeslagen, onzeMmsis.size());
