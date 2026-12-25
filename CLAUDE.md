@@ -60,6 +60,7 @@ docker-compose.yml · database/init.sql
 | GET/POST | `/api/admin/trackers` · DELETE `/{id}` · DELETE `/{id}/posities` | X-Admin-Key |
 | GET | `/api/admin/vliegtuig/icao?reg=` | X-Admin-Key |
 | POST | `/api/mobiel/positie` `{token,lat,lon,snelheid?,koers?,hoogte?}` | toestel-token |
+| POST | `/api/mobiel/naam` `{token,naam}` → naam van eigen tracker wijzigen; 20/IP/uur | toestel-token |
 | POST/DELETE | `/api/mobiel/verwijder` · `/api/mobiel/tracker` `{token}` → wist eigen tracker + posities (5.1.1(v)) | toestel-token |
 | POST | `/api/sleutel/gratis` `{naam?,type?,bron?}` → tracker met UUID-token (FREE; `bron` bv. `rnh`, `[a-z0-9-]{1,20}`); rate-limit 5/IP/uur + 200/uur totaal → 429 | nee |
 | POST | `/api/gebruikers/aanmelden` `{externeId,naam?}` (upsert; beheerder alleen via `PRO_ACCOUNT_IDS`) | nee |
