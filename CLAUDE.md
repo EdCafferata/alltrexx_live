@@ -275,7 +275,7 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 ## jjwt verwijderd (24 dec 2026)
 - `io.jsonwebtoken:jjwt-*` stond in `backend/pom.xml` maar werd nergens in de code gebruikt. Verwijderd vanwege
   GHSA-j78m-9g88-c867 (high, geen gepatchte versie). Build, 3 tests en opstarten met H2 geslaagd.
-- De live jar op de NAS bevat de library nog tot de volgende backend-deploy; niet via de app-code bereikbaar.
+- Sinds de deploy van 26 dec 2026 ook uit de live jar.
 
 ## Dode code weg (25 dec 2026, #55)
 - `TrackerController` (`/api/trackers`), `MarineTrafficScheduler`, `/api/auth/**`, `bewaarTrack`/`zoekTracks`, `stuurPositie`
@@ -286,7 +286,12 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 ## Meettijd van app-posities (25 dec 2026)
 - `POST /api/mobiel/positie` kent een optioneel veld `tijdstip` (epoch-ms). Ontbreekt het of ligt het in de toekomst: aankomsttijd.
   Ouder dan 7 dagen: 400, de apps beschouwen de positie dan als afgehandeld (#48). `snelheid` is km/u.
-- Gelijk tijdstip: alleen het hoogste `id` telt als laatste positie (#56). Nog niet live, gaat mee met de deploy van #51.
+- Gelijk tijdstip: alleen het hoogste `id` telt als laatste positie (#56). Live sinds 26 dec 2026.
+
+## Deploy 26 dec 2026 (#51)
+- Jar + website (`main.e2b67f7e.js`) live sinds 17:44; back-ups op de NAS: `alltrexx-live-1.0.0.jar.bak-20261226` en `frontend/build.bak-20261226`.
+- Openbare route = laatste 7 dagen (#49), op de live site gecontroleerd. De melding daarover staat alleen in het categoriemenu, niet in het afspeelpaneel.
+- AISHub geeft sinds 26 dec 16:33 `Blocked account!` (al vóór de deploy); het log zegt dan alleen "onverwachte respons".
 
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
