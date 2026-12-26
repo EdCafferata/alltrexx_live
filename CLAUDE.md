@@ -292,6 +292,9 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
 - Jar + website (`main.e2b67f7e.js`) live sinds 17:44; back-ups op de NAS: `alltrexx-live-1.0.0.jar.bak-20261226` en `frontend/build.bak-20261226`.
 - Openbare route = laatste 7 dagen (#49), op de live site gecontroleerd. De melding daarover staat alleen in het categoriemenu, niet in het afspeelpaneel.
 - AISHub geeft sinds 26 dec 16:33 `Blocked account!` (al vóór de deploy); het log zegt dan alleen "onverwachte respons".
+- Tweede deploy 19:11 (#57, ca3ff5c): jar + `main.22a79cfb.js`; het log toont nu de foutmelding van AISHub en 102,3 knopen heet "snelheid onbekend".
+  Back-ups van de versie van 17:44: `alltrexx-live-1.0.0.jar.bak-20261226b` en `frontend/build.bak-20261226b`.
+- **Bouwen vanaf een verse kloon:** eerst `frontend/.env` erin kopiëren (niet in git). Zonder dat bestand vallen Apple-login en de luchtvaartlaag stil weg, zonder bouwfout.
 
 ## Volgende stappen
 - [ ] alltrexx_mobile koppelen via `/api/mobiel/positie` (toestel-token)
