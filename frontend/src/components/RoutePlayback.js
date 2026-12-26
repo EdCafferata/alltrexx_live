@@ -1,4 +1,5 @@
 import React from 'react';
+import { snelheidTekst } from '../services/snelheid';
 import './RoutePlayback.css';
 
 /**
@@ -75,7 +76,7 @@ export default function RoutePlayback({
 
           <div className="rp-info">
             <span className="rp-tijd">🕐 {fmtTijd(huidige?.tijdstip)}</span>
-            <span className="rp-speed">🚀 {(huidige?.snelheid ?? 0).toFixed(1)} km/u</span>
+            <span className="rp-speed">🚀 {snelheidTekst(huidige)}</span>
             <span className="rp-voortgang">{index + 1} / {route.length}</span>
           </div>
 

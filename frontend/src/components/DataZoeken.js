@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { adminGetTrackers, getRoute } from '../services/api';
+import { snelheidTekst } from '../services/snelheid';
 import './BeheerBoten.css';
 import './DataZoeken.css';
 
@@ -145,7 +146,7 @@ export default function DataZoeken({ onSluiten }) {
                       {' · '}
                       {p.type === 'PLANE'
                         ? `${Math.round(p.hoogte)} m · ${Math.round(p.koers)}°`
-                        : `${p.snelheid.toFixed(1)} kn`}
+                        : snelheidTekst(p)}
                     </div>
                   </div>
                 </div>

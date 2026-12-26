@@ -3,6 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, Polyline, LayerGroup, useMap, u
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { getLiveKaart, getRoute, getRoutesPerType, getRouteTussen, MAX_UUR_PER_TYPE, meldTracker } from '../services/api';
+import { snelheidTekst } from '../services/snelheid';
 import RoutePlayback from './RoutePlayback';
 import './TrackerKaart.css';
 
@@ -491,7 +492,7 @@ export default function TrackerKaart() {
                   <Popup>
                     <div className="popup-inhoud">
                       <strong>{cfg.emoji} {pos.trackerNaam}</strong>
-                      <div>🚀 {pos.snelheid.toFixed(1)} km/u</div>
+                      <div>🚀 {snelheidTekst(pos)}</div>
                       <div>🧭 {pos.koers.toFixed(0)}°</div>
                       {pos.hoogte > 0 && <div>✈️ {pos.hoogte.toFixed(0)} m</div>}
                       <div className="popup-tijd">
@@ -811,7 +812,7 @@ export default function TrackerKaart() {
                       <button className="fab-menu-tracker"
                         onClick={() => { setZoomDoel([[pos.lat, pos.lon]]); setGeselecteerd(pos); }}>
                         {pos.trackerNaam}
-                        <span>{pos.snelheid.toFixed(0)} km/u</span>
+                        <span>{snelheidTekst(pos, 0)}</span>
                       </button>
                     </div>
                   ))}

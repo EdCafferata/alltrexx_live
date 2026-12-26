@@ -35,7 +35,7 @@ public class Positie {
     @Column(nullable = false)
     private double lon;
 
-    /** Snelheid in km/u (of knopen voor boten) */
+    /** Snelheid in km/u; bij boten betekent 189,5 (102,3 knopen) dat AIS geen snelheid gaf */
     private double snelheid;
 
     /** Koers in graden (0-360) */

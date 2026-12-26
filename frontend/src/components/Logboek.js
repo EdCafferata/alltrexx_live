@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { getRoute } from '../services/api';
+import { snelheidTekst } from '../services/snelheid';
 import './Logboek.css';
 
 // Periodeknoppen boven het logboek. 'Alles' = ruime bovengrens (10 jaar).
@@ -86,7 +87,7 @@ export default function Logboek() {
               {type === 'PLANE' ? (
                 <span className="logboek-extra">{Math.round(p.hoogte)} m · {Math.round(p.koers)}°</span>
               ) : (
-                <span className="logboek-snelheid">{p.snelheid.toFixed(1)} kn</span>
+                <span className="logboek-snelheid">{snelheidTekst(p)}</span>
               )}
             </li>
           ))}

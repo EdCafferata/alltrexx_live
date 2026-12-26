@@ -72,13 +72,9 @@ public class AisHubScheduler {
             return;
         }
 
-        if (root == null || !root.isArray() || root.size() < 2) {
-            log.warn("AISHub: onverwachte respons");
-            return;
-        }
-        JsonNode meta = root.get(0);
-        if (meta.path("ERROR").asBoolean(false)) {
-            log.warn("AISHub fout: {}", meta.path("ERROR_MESSAGE").asText("onbekend"));
+        String fout = fout(root);
+        if (fout != null) {
+            log.warn("AISHub: {}", fout);
             return;
         }
 
@@ -101,5 +97,13 @@ public class AisHubScheduler {
         }
         log.info("AISHub: {} van onze {} boten geüpdatet (direct op MMSI)",
                 opgeslagen, onzeMmsis.size());
+    }
+
+    /** Foutmelding uit de respons, of null als er schepen in staan. Bij een fout stuurt AISHub alleen het eerste element. */
+    static String fout(JsonNode root) {
+        if (root == null || !root.isArray()) return "onverwachte respons";
+        JsonNode meta = root.path(0);
+        if (meta.path("ERROR").asBoolean(false)) return "fout: " + meta.path("ERROR_MESSAGE").asText("onbekend");
+        return root.size() < 2 ? "onverwachte respons" : null;
     }
 }
