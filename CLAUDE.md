@@ -143,7 +143,7 @@ git -C /Volumes/Backup-Ed/AI/alltrexx_live pull origin main
   draait met working dir = `backend/`) als extra PropertySource, zonder dat er iets in de
   prod-Docker-flow verandert (env-vars komen daar al via docker-compose binnen; ontbreekt
   `.env`, dan negeert de library dat gewoon — `springdotenv.ignoreIfMissing=true` is default).
-  `app.jwt.secret` is nu `${JWT_SECRET:AllTrexxLiveSecretKey2024ChangeInProduction!}` — pakt
+  `app.jwt.secret` is nu `${JWT_SECRET:<oude demo-waarde>}` — pakt
   de root-`.env`-waarde (dezelfde die docker-compose ook gebruikt), valt terug op de oude
   hardcoded waarde als er geen `.env` is (bv. verse checkout zonder `.env`).
   Geverifieerd met een tijdelijke debug-log + synthetische testwaarde in een losse temp-`.env`
