@@ -26,7 +26,7 @@ meerdere bronnen per type (AIS, ADS-B, mobiele app).
 ## Databronnen (elk een eigen scheduler, elke 15 min)
 | Type | Bron | Sleutel = externeId | bron-tag |
 |---|---|---|---|
-| ⛵ Boot | AISHub (gratis, `AISHUB_USERNAME`=`AH_2596_23A5E304`) | MMSI | AISHUB |
+| ⛵ Boot | AISHub (gratis, `AISHUB_USERNAME`, alleen in `.env`) | MMSI | AISHUB |
 | ✈️ Vliegtuig | airplanes.live (gratis, geen key) | ICAO 24-bit hex (lowercase) | ADSB |
 | 🚶🚴🚗 | mobiele app (toestel-token) | telefoonnummer | MOBIEL |
 | ⛵ (2e) | Kpler/MarineTraffic (wacht op grant) | MMSI | KPLER |

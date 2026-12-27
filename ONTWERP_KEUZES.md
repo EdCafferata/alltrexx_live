@@ -200,7 +200,7 @@ op hun **externe sleutel** en slaat posities op. Bewust gescheiden bestanden.
 | 🚶🚴🚗 | **mobiele app** (toestel-token) | telefoonnummer | `MobielService` | `MOBIEL` |
 | ⛵ (2e) | Kpler/MarineTraffic | MMSI | `KplerScheduler` (wacht op grant) | `KPLER` |
 
-- **AISHub-username** = station-handle (geen e-mail): `AH_2596_23A5E304` in `.env`
+- **AISHub-username** = station-handle (geen e-mail): staat alleen in `.env`, nooit in de repo
   (`AISHUB_USERNAME`). Bbox NL. **Limiet: max 1 request/min** → niet handmatig pingen
   terwijl de container draait. Respons ~2,6 MB (9000+ schepen) → zie WebClient-buffer.
 - **ADS-B (airplanes.live)**: `GET /v2/point/{lat}/{lon}/{radius_nm}`. Punt 52.3/5.3 + 250 nm.
