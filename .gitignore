@@ -12,3 +12,45 @@ frontend/node_modules/
 # env-backups met secrets nooit committen
 env-*
 .env.bak*
+
+# Geheimen en privégegevens: nooit in de repo
+.env.*
+*.p8
+*.p12
+*.pfx
+*.pem
+*.key
+*.jks
+*.keystore
+keystore.properties
+*.mobileprovision
+*service-account*.json
+*wachtwoord*.txt
+*password*.txt
+*credentials*.txt
+*credentials*.json
+*secrets*.txt
+*-codes.txt
+!.env.example
+!.env.sample
+
+# Systeem-, NAS- en tijdelijke bestanden
+._*
+.smbdelete*
+@eaDir/
+\#recycle/
+Thumbs.db
+.idea/
+*.swp
+*~
+*.log
+*.bak
+*.orig
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Java
+*.class
+hs_err_pid*
