@@ -39,6 +39,7 @@
     "shell-quote": "^1.12.0",
     "source-map-js": "^1.2.2",
     "deepmerge": "$deepmerge",
+    "html-minifier-terser": "$html-minifier-terser",
     "websocket-driver": "^0.8.3",
     "cross-spawn": "^7.1.2",
     "terser": "^5.51.4",
@@ -78,6 +79,7 @@
   "devDependencies": {
     "@craco/craco": "^7.1.0",
     "deepmerge": "file:./vendor/deepmerge",
-    "fill-range": "^7.1.1"
+    "fill-range": "^7.1.1",
+    "html-minifier-terser": "file:./vendor/html-minifier-terser"
   }
 }

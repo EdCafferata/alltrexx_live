@@ -1,0 +1,8 @@
+{
+  "name": "html-minifier-terser",
+  "description": "Vervanger zonder minify-code voor html-minifier-terser <= 8.0.0 (GHSA-8hjf-fpv2-qp3w, -8qm5-hj8f-2jcg, -64vc-xmc6-68xc, -w94h-pxwq-2r67, -rhj3-8v7v-9x9v); upstream heeft geen gepatchte versie",
+  "version": "8.0.1-alltrexx.1",
+  "private": true,
+  "main": "index.js",
+  "license": "MIT"
+}
